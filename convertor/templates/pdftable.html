@@ -78,9 +78,19 @@
 {% endif %}
 
 {% if tables_extracted %}
-    {% for table in tables_extracted %}
-        {{ table | safe }}
+    {% if tables_extracted|length > 1 %}
+        <div class="container"><a class="btn btn-success" href="{{ zip_url }}" download="tables.zip">Download all {{ tables_extracted|length }} tables (ZIP of CSVs)</a></div>
         </br>
+    {% endif %}
+    {% for table in tables_extracted %}
+        <div class="container table-responsive">
+            <h5>Table {{ forloop.counter }} <a class="btn btn-sm btn-primary" href="{{ table.csv_url }}" download="table{{ forloop.counter }}.csv">Download CSV</a></h5>
+            <table class="table table-bordered table-sm">
+                {% for row in table.rows %}
+                    <tr>{% for cell in row %}{% if forloop.parentloop.first %}<th>{{ cell|default_if_none:"" }}</th>{% else %}<td>{{ cell|default_if_none:"" }}</td>{% endif %}{% endfor %}</tr>
+                {% endfor %}
+            </table>
+        </div>
         </br>
     {% endfor %}
 {% endif %}
